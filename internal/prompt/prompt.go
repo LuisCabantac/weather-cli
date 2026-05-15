@@ -13,7 +13,9 @@ func PromptUntilValid(question string, validAnswers ...string) string {
 	scanner := bufio.NewScanner(os.Stdin)
 
 	for {
-		fmt.Println(question)
+		if len(question) != 0 {
+			fmt.Println(question)
+		}
 
 		if !scanner.Scan() {
 			fmt.Println("Failed to read user input")
