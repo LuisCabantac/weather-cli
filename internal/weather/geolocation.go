@@ -38,24 +38,17 @@ func RequestCoordinates(city, country string) (GeolocationItem, error) {
 
 	if len(geolocation.Results) > 0 {
 		fmt.Println("No match found. Here are related matches: ")
-		choices := make(map[string]string)
+		choices := make(map[string]GeolocationItem)
 		for i, geoItem := range geolocation.Results {
 			if geoItem.Population != 0 {
 				fmt.Printf("%v: %s, %s\n", i+1, geoItem.Name, geoItem.Country)
-				choices[strconv.Itoa(i+1)] = geoItem.Name
+				choices[strconv.Itoa(i+1)] = geoItem
 			}
 		}
 
-		validAnswers := slices.Collect(maps.Keys(choices))
-
 		if len(choices) != 0 {
-			input := prompt.PromptUntilValid("", validAnswers...)
-			selectedIndex, _ := strconv.Atoi(input)
-			for i, geoItem := range geolocation.Results {
-				if geoItem.Population != 0 && i == selectedIndex-1 {
-					return geoItem, nil
-				}
-			}
+			input := prompt.PromptUntilValid("", slices.Collect(maps.Keys(choices))...)
+			return choices[input], nil
 		}
 	}
 
